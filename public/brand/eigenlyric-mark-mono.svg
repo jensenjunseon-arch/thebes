@@ -1,0 +1,7 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="eigenlyric mark (mono)">
+  <!-- Single-color variant for favicons, stamps, and engraving contexts.
+       Inherits currentColor from the surrounding element. -->
+  <path d="M 200 114 A 72 72 0 1 0 169.3 173" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/>
+  <path d="M 56 114 L 200 114" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/>
+  <path d="M 62 220 L 194 220" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round"/>
+</svg>

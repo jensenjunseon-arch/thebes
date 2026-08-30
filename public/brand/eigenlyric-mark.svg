@@ -1,0 +1,16 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="eigenlyric mark">
+  <!-- App-icon mark: the era-gradient card, a geometric lowercase "e", and the
+       gold highlighter stroke — the product's tap-a-word gesture as a logo. -->
+  <defs>
+    <linearGradient id="era" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2DA6BE"/>
+      <stop offset="1" stop-color="#1A2861"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="57" fill="url(#era)"/>
+  <!-- geometric e: full ring opened at the lower right + crossbar -->
+  <path d="M 200 114 A 72 72 0 1 0 169.3 173" fill="none" stroke="#FBF9F4" stroke-width="30" stroke-linecap="round"/>
+  <path d="M 56 114 L 200 114" fill="none" stroke="#FBF9F4" stroke-width="30" stroke-linecap="round"/>
+  <!-- the highlight: gold marker stroke under the letter -->
+  <path d="M 62 220 L 194 220" fill="none" stroke="#FFD966" stroke-width="26" stroke-linecap="round"/>
+</svg>

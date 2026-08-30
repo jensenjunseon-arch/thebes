@@ -1,0 +1,20 @@
+<svg viewBox="0 0 700 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="eigenlyric AI">
+  <!-- Horizontal lockup: mark + lowercase wordmark. Text fill inherits the
+       CSS variable "logo-ink" (falls back to near-black) so the same file
+       works on light and dark surfaces. NOTE: for print/external use,
+       convert the text to outlines first; this file assumes Pretendard
+       (or a system sans fallback) at render time. -->
+  <defs>
+    <linearGradient id="era" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2DA6BE"/>
+      <stop offset="1" stop-color="#1A2861"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(24 24) scale(0.4375)">
+    <rect width="256" height="256" rx="57" fill="url(#era)"/>
+    <path d="M 200 114 A 72 72 0 1 0 169.3 173" fill="none" stroke="#FBF9F4" stroke-width="30" stroke-linecap="round"/>
+    <path d="M 56 114 L 200 114" fill="none" stroke="#FBF9F4" stroke-width="30" stroke-linecap="round"/>
+    <path d="M 62 220 L 194 220" fill="none" stroke="#FFD966" stroke-width="26" stroke-linecap="round"/>
+  </g>
+  <text x="164" y="103" font-family="Pretendard, -apple-system, 'Segoe UI', sans-serif" font-size="66" font-weight="700" letter-spacing="-1" fill="var(--logo-ink, #10151F)">eigenlyric<tspan dx="14" fill="#2DA6BE">AI</tspan></text>
+</svg>

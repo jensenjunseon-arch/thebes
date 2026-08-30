@@ -61,6 +61,29 @@ function clipSentence(s: string, max: number): string {
   return `${window.slice(0, max - 1).trim()}…`;
 }
 
+// One line per sentence, mirroring the web card's sentenceBreak(): at card
+// width a dense paragraph wraps mid-clause, so each sentence gets its own
+// row instead. Includes fullwidth/ellipsis enders to match clipSentence().
+function splitSentences(s: string): string[] {
+  const v = (s ?? "").trim();
+  if (!v) return [];
+  const raw = v.match(/[^.!?。…]+[.!?。…]*(\s+|$)/g) ?? [v];
+  const parts: string[] = [];
+  for (const piece of raw) {
+    const t = piece.trim();
+    if (!t) continue;
+    // A fragment with no letters (a trailing emoji after the sentence's
+    // ender, e.g. "…단어야! 💖") isn't a sentence — glue it to the previous
+    // row instead of letting it sit alone on its own line.
+    if (parts.length > 0 && !/[\p{L}\p{N}]/u.test(t)) {
+      parts[parts.length - 1] += ` ${t}`;
+    } else {
+      parts.push(t);
+    }
+  }
+  return parts.length > 0 ? parts : [v];
+}
+
 // Split the sung line around the term so the term renders in the accent
 // color — mirrors the frontend's highlight() helper, satori-compatible.
 function highlightParts(line: string, term: string): { text: string; hit: boolean }[] {
@@ -193,13 +216,19 @@ export async function GET(req: Request) {
           <div
             style={{
               display: "flex",
+              flexDirection: "column",
+              gap: 7,
               marginTop: 8,
               fontSize: 17,
               lineHeight: 1.5,
               color: palette.inkSoft,
             }}
           >
-            {meaning}
+            {splitSentences(meaning).map((s, i) => (
+              <div key={i} style={{ display: "flex" }}>
+                {s}
+              </div>
+            ))}
           </div>
         )}
       </div>
