@@ -61,6 +61,28 @@ function clipSentence(s: string, max: number): string {
   return `${window.slice(0, max - 1).trim()}…`;
 }
 
+// A sentence that would still wrap at card width gets broken once more at a
+// clause boundary (em dash, then comma) — picking the boundary closest to
+// the middle so the halves stay balanced, recursively until rows fit.
+const CLAUSE_MAX = 46;
+function splitClauses(s: string, max = CLAUSE_MAX): string[] {
+  if (s.length <= max) return [s];
+  let best = -1;
+  let bestSep = "";
+  for (const sep of [" — ", ", "]) {
+    for (let idx = s.indexOf(sep); idx !== -1; idx = s.indexOf(sep, idx + 1)) {
+      if (best === -1 || Math.abs(idx - s.length / 2) < Math.abs(best - s.length / 2)) {
+        best = idx;
+        bestSep = sep;
+      }
+    }
+  }
+  if (best === -1) return [s];
+  const head = s.slice(0, best + bestSep.length).trimEnd();
+  const tail = s.slice(best + bestSep.length).trim();
+  return [...splitClauses(head, max), ...splitClauses(tail, max)];
+}
+
 // One line per sentence, mirroring the web card's sentenceBreak(): at card
 // width a dense paragraph wraps mid-clause, so each sentence gets its own
 // row instead. Includes fullwidth/ellipsis enders to match clipSentence().
@@ -81,7 +103,8 @@ function splitSentences(s: string): string[] {
       parts.push(t);
     }
   }
-  return parts.length > 0 ? parts : [v];
+  const rows = parts.flatMap((p) => splitClauses(p));
+  return rows.length > 0 ? rows : [v];
 }
 
 // Split the sung line around the term so the term renders in the accent
