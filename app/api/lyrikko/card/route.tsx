@@ -61,6 +61,84 @@ function clipSentence(s: string, max: number): string {
   return `${window.slice(0, max - 1).trim()}…`;
 }
 
+// A sentence that would still wrap at card width gets broken once more at a
+// clause boundary (em dash, then comma) — picking the boundary closest to
+// the middle so the halves stay balanced, recursively until rows fit.
+const CLAUSE_MAX = 46;
+function splitClauses(s: string, max = CLAUSE_MAX): string[] {
+  if (s.length <= max) return [s];
+  let best = -1;
+  let bestSep = "";
+  for (const sep of [" — ", ", "]) {
+    for (let idx = s.indexOf(sep); idx !== -1; idx = s.indexOf(sep, idx + 1)) {
+      if (best === -1 || Math.abs(idx - s.length / 2) < Math.abs(best - s.length / 2)) {
+        best = idx;
+        bestSep = sep;
+      }
+    }
+  }
+  if (best === -1) return [s];
+  const head = s.slice(0, best + bestSep.length).trimEnd();
+  const tail = s.slice(best + bestSep.length).trim();
+  return [...splitClauses(head, max), ...splitClauses(tail, max)];
+}
+
+// One row per sentence, mirroring the web card's sentenceBreak(): at card
+// width a dense paragraph wraps mid-clause, so each sentence gets its own
+// row instead. Includes fullwidth/ellipsis enders to match clipSentence().
+// Rows carry whether they continue a clause-split sentence (cont) so the
+// renderer can group them visually: tight gap inside a sentence, breathing
+// room between sentences.
+interface MeaningRow {
+  text: string;
+  cont: boolean;
+}
+
+function meaningRows(s: string): MeaningRow[] {
+  const v = (s ?? "").trim();
+  if (!v) return [];
+  const raw = v.match(/[^.!?。…]+[.!?。…]*(\s+|$)/g) ?? [v];
+  const parts: string[] = [];
+  for (const piece of raw) {
+    const t = piece.trim();
+    if (!t) continue;
+    // A fragment with no letters (a trailing emoji after the sentence's
+    // ender, e.g. "…단어야! 💖") isn't a sentence — glue it to the previous
+    // row instead of letting it sit alone on its own line.
+    if (parts.length > 0 && !/[\p{L}\p{N}]/u.test(t)) {
+      parts[parts.length - 1] += ` ${t}`;
+    } else {
+      parts.push(t);
+    }
+  }
+  const rows: MeaningRow[] = [];
+  for (const p of parts) {
+    splitClauses(p).forEach((c, ci) => rows.push({ text: c, cont: ci > 0 }));
+  }
+  return rows.length > 0 ? rows : [{ text: v, cont: false }];
+}
+
+// In-text emphasis: the explanation prose stays soft ink, but the words the
+// card is actually teaching pop — quoted terms ('기괴한', 'bizarro(용감한)')
+// always, and bare Latin runs (weird) when the surrounding prose is Korean
+// (EN direction). The lookarounds keep English contractions (don't, it's)
+// from reading as quote pairs when the prose itself is English.
+function emphasisParts(text: string, latinPops: boolean): { text: string; hit: boolean }[] {
+  const re = latinPops
+    ? /(?<![A-Za-z])'[^']{1,40}'(?![A-Za-z])|[A-Za-z][A-Za-z'’-]+/g
+    : /(?<![A-Za-z])'[^']{1,40}'(?![A-Za-z])/g;
+  const parts: { text: string; hit: boolean }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    const idx = m.index ?? 0;
+    if (idx > last) parts.push({ text: text.slice(last, idx), hit: false });
+    parts.push({ text: m[0], hit: true });
+    last = idx + m[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), hit: false });
+  return parts.length > 0 ? parts : [{ text, hit: false }];
+}
+
 // Split the sung line around the term so the term renders in the accent
 // color — mirrors the frontend's highlight() helper, satori-compatible.
 function highlightParts(line: string, term: string): { text: string; hit: boolean }[] {
@@ -193,13 +271,37 @@ export async function GET(req: Request) {
           <div
             style={{
               display: "flex",
+              flexDirection: "column",
               marginTop: 8,
               fontSize: 17,
               lineHeight: 1.5,
               color: palette.inkSoft,
             }}
           >
-            {meaning}
+            {meaningRows(meaning).map((row, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  // Rhythm: clause rows of one sentence sit tight (4px);
+                  // a new sentence gets breathing room (12px).
+                  marginTop: i === 0 ? 0 : row.cont ? 4 : 12,
+                }}
+              >
+                {emphasisParts(row.text, direction === "EN").map((p, j) => (
+                  <span
+                    key={j}
+                    style={{
+                      whiteSpace: "pre-wrap",
+                      ...(p.hit ? { color: palette.ink, fontWeight: 700 } : {}),
+                    }}
+                  >
+                    {p.text}
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         )}
       </div>
